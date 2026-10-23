@@ -1,0 +1,4 @@
+java/out/**
+java/src/**
+build.sh
+*.vsix

@@ -1,0 +1,6 @@
+.build/
+*.vsix
+iphone-deployer/java/out/
+iphone-deployer/java/deployer.jar
+xcuserdata/
+.DS_Store

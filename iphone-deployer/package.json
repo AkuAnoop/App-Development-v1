@@ -1,0 +1,40 @@
+{
+  "name": "iphone-deployer",
+  "displayName": "iPhone Deployer",
+  "description": "Build and run your app on an iPhone or iOS Simulator from a VS Code sidebar panel.",
+  "publisher": "local",
+  "version": "0.1.0",
+  "license": "MIT",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other"],
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "viewsContainers": {
+      "secondarySidebar": [
+        { "id": "iphoneDeployer", "title": "iPhone Deployer", "icon": "media/iphone.svg" }
+      ]
+    },
+    "views": {
+      "iphoneDeployer": [
+        { "type": "webview", "id": "iphoneDeployer.panel", "name": "Deploy", "icon": "media/iphone.svg" }
+      ]
+    },
+    "commands": [
+      { "command": "iphoneDeployer.run", "title": "iPhone Deployer: Run on Selected Device" },
+      { "command": "iphoneDeployer.build", "title": "iPhone Deployer: Build Only" },
+      { "command": "iphoneDeployer.stop", "title": "iPhone Deployer: Stop" },
+      { "command": "iphoneDeployer.refresh", "title": "iPhone Deployer: Refresh Devices" }
+    ],
+    "configuration": {
+      "title": "iPhone Deployer",
+      "properties": {
+        "iphoneDeployer.developmentTeam": {
+          "type": "string",
+          "default": "",
+          "description": "Apple Developer Team ID used to sign builds for a physical iPhone (leave empty to use the project's setting)."
+        }
+      }
+    }
+  }
+}
