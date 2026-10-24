@@ -17,6 +17,12 @@ final class Environment {
         }
     }
 
+    // Xcode 27 replaced Simulator.app with DeviceHub.app, which shows simulators too.
+    static void openSimulatorApp() {
+        if (Shell.exec(null, "open", "-a", "Simulator").ok()) return;
+        Shell.exec(null, "open", "/Applications/Xcode.app/Contents/Applications/DeviceHub.app");
+    }
+
     static Map<String, Object> check() {
         preferXcodeApp();
         Shell.Result xcodebuild = Shell.exec(null, "xcodebuild", "-version");

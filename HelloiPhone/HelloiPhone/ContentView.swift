@@ -1,30 +1,31 @@
 import SwiftUI
 
 struct ContentView: View {
-    @State private var taps = 0
+    @Environment(AppModel.self) private var model
 
     var body: some View {
-        VStack(spacing: 24) {
-            Image(systemName: "iphone.gen3")
-                .font(.system(size: 64))
-                .foregroundStyle(.tint)
-
-            Text("Hello from VS Code!")
-                .font(.largeTitle.bold())
-
-            Text("Built and deployed with iPhone Deployer.")
-                .foregroundStyle(.secondary)
-
-            Button("Tapped \(taps) times") {
-                taps += 1
+        if model.account == nil {
+            AuthView()
+        } else if model.hasOnboarded {
+            TabView {
+                HomeView()
+                    .tabItem { Label("Home", systemImage: "house") }
+                BrowseView()
+                    .tabItem { Label("Browse", systemImage: "square.grid.2x2") }
+                SearchView()
+                    .tabItem { Label("Search", systemImage: "magnifyingglass") }
+                ProfileView()
+                    .tabItem { Label("You", systemImage: "person.crop.circle") }
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
+            // Students get their own color so the two views are easy to tell apart.
+            .tint(model.role == .student ? .purple : .blue)
+        } else {
+            OnboardingView()
         }
-        .padding()
     }
 }
 
 #Preview {
     ContentView()
+        .environment(AppModel())
 }

@@ -5,7 +5,7 @@
   "publisher": "local",
   "version": "0.1.0",
   "license": "MIT",
-  "engines": { "vscode": "^1.85.0" },
+  "engines": { "vscode": "^1.95.0" },
   "categories": ["Other"],
   "main": "./extension.js",
   "activationEvents": ["onStartupFinished"],

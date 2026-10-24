@@ -87,7 +87,7 @@ public final class Deployer {
             case "stop" -> stop();
             case "select" -> select((Map<String, Object>) msg.get("selection"));
             case "setTeam" -> developmentTeam = Objects.toString(msg.get("developmentTeam"), "");
-            case "openSimulator" -> Shell.exec(null, "open", "-a", "Simulator");
+            case "openSimulator" -> Environment.openSimulatorApp();
             case "finishXcodeSetup" -> terminal("Xcode setup",
                     "sudo xcode-select -s " + Environment.XCODE_DEVELOPER_DIR
                             + " && sudo xcodebuild -license accept && sudo xcodebuild -runFirstLaunch",
@@ -305,7 +305,7 @@ public final class Deployer {
         if (isSim) {
             setStep("Booting " + device.get("name"));
             Shell.exec(null, "xcrun", "simctl", "boot", udid); // Fails harmlessly if already booted.
-            Shell.exec(null, "open", "-a", "Simulator");
+            Environment.openSimulatorApp();
             setStep("Installing");
             spawnStep(null, "xcrun", "simctl", "install", udid, appPath);
             setStep("Launching");

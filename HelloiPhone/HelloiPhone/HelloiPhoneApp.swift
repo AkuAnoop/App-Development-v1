@@ -1,10 +1,13 @@
 import SwiftUI
 
 @main
-struct HelloiPhoneApp: App {
+struct SchoolHubApp: App {
+    @State private var model = AppModel()
+
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environment(model)
         }
     }
 }

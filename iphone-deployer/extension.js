@@ -30,7 +30,7 @@ class DeployerPanel {
     this.backend.on('error', (err) => {
       vscode.window.showErrorMessage(`iPhone Deployer needs Java 21 or newer: ${err.message}`);
     });
-    this.backend.on('exit', (code) => this.output.appendLine(`[backend exited with code ${code}]`));
+    this.backend.on('exit', (code) => { try { this.output.appendLine(`[backend exited with code ${code}]`); } catch { /* Output closed during reload. */ } });
     this.backend.stderr.on('data', (d) => this.output.append(String(d)));
     readline.createInterface({ input: this.backend.stdout }).on('line', (line) => {
       try {
