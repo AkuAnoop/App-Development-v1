@@ -1,7 +1,12 @@
 import Foundation
 import Observation
 
+enum AppTab: Hashable {
+    case home, grades, browse, you, search
+}
+
 /// The signed-in account and everything they've chosen. Saved per account, on this device only.
+@MainActor
 @Observable
 final class AppModel {
     private struct Snapshot: Codable {
@@ -12,11 +17,15 @@ final class AppModel {
         var students: [StudentProfile] = []
         var activeStudentID: UUID?
         var simpleHome = false
+        // Optional so settings saved before this existed still decode.
+        var lockGrades: Bool?
     }
 
     private static let sessionKey = "schoolHub.signedInEmail"
 
     private(set) var account: Account?
+    let grades = GradesStore()
+    var selectedTab = AppTab.home
     private var isRestoring = false
 
     var hasOnboarded = false { didSet { save() } }
@@ -26,6 +35,7 @@ final class AppModel {
     var students: [StudentProfile] = [] { didSet { save() } }
     var activeStudentID: UUID? { didSet { save() } }
     var simpleHome = false { didSet { save() } }
+    var lockGrades = false { didSet { save() } }
 
     init() {
         #if DEBUG
@@ -33,6 +43,8 @@ final class AppModel {
         if let demo = UserDefaults.standard.string(forKey: "demoRole").flatMap(Role.init(rawValue:)) {
             account = Account(email: "demo-\(demo.rawValue)@example.com", name: demo == .parent ? "Jordan Lee" : "Sam Lee")
             apply(Snapshot(hasOnboarded: true, role: demo, schoolID: demo == .parent ? "cpms" : "cphs"))
+            grades.useSample()
+            if UserDefaults.standard.string(forKey: "demoTab") == "grades" { selectedTab = .grades }
             return
         }
         #endif
@@ -50,6 +62,8 @@ final class AppModel {
 
     func signIn(_ account: Account) {
         self.account = account
+        selectedTab = .home
+        grades.attach(to: account.email)
         UserDefaults.standard.set(account.email, forKey: Self.sessionKey)
         let saved = storageKey
             .flatMap { UserDefaults.standard.data(forKey: $0) }
@@ -59,6 +73,7 @@ final class AppModel {
 
     func signOut() {
         account = nil
+        grades.attach(to: nil)
         UserDefaults.standard.removeObject(forKey: Self.sessionKey)
         apply(Snapshot())
     }
@@ -67,6 +82,7 @@ final class AppModel {
     func deleteAccount() {
         guard let account, let storageKey else { return }
         UserDefaults.standard.removeObject(forKey: storageKey)
+        grades.disconnect()
         AccountStore.delete(email: account.email)
         signOut()
     }
@@ -87,13 +103,15 @@ final class AppModel {
         students = snapshot.students
         activeStudentID = snapshot.activeStudentID
         simpleHome = snapshot.simpleHome
+        lockGrades = snapshot.lockGrades ?? false
     }
 
     private func save() {
         guard !isRestoring, let storageKey else { return }
         let snapshot = Snapshot(
             hasOnboarded: hasOnboarded, role: role, schoolID: schoolID, favoriteIDs: favoriteIDs,
-            students: students, activeStudentID: activeStudentID, simpleHome: simpleHome)
+            students: students, activeStudentID: activeStudentID, simpleHome: simpleHome,
+            lockGrades: lockGrades)
         UserDefaults.standard.set(try? JSONEncoder().encode(snapshot), forKey: storageKey)
     }
 

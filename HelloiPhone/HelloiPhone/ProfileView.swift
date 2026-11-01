@@ -6,6 +6,8 @@ struct ProfileView: View {
     @State private var editingStudent: StudentProfile?
     @State private var confirmingReset = false
     @State private var confirmingDelete = false
+    @State private var isConnecting = false
+    @State private var confirmingDisconnect = false
 
     var body: some View {
         @Bindable var model = model
@@ -56,15 +58,51 @@ struct ProfileView: View {
                 }
 
                 Section {
+                    if model.grades.isConnected {
+                        LabeledContent("Home Access Center") {
+                            Label("Connected", systemImage: "checkmark.circle.fill")
+                                .foregroundStyle(.green)
+                        }
+                        Toggle(isOn: Binding(
+                            get: { model.lockGrades },
+                            set: { newValue in
+                                Task {
+                                    // Confirm it's really the owner before changing the lock either way.
+                                    if await DeviceLock.unlock(reason: "Change the grades lock") {
+                                        model.lockGrades = newValue
+                                    }
+                                }
+                            })) {
+                            Label("Lock grades with Face ID", systemImage: "faceid")
+                        }
+                        .disabled(!DeviceLock.isAvailable)
+                        Button("Disconnect Home Access Center", role: .destructive) { confirmingDisconnect = true }
+                    } else {
+                        Button {
+                            isConnecting = true
+                        } label: {
+                            Label("Connect Home Access Center", systemImage: "link")
+                        }
+                    }
+                } header: {
+                    Text("Grades")
+                } footer: {
+                    Text(model.grades.isConnected
+                         ? "Your HAC login is kept in this iPhone's Keychain and sent only to Leander ISD's HAC site."
+                         : "See GPA, class averages, missing work and attendance right in School Hub.")
+                }
+
+                Section {
                     Toggle("Simple home screen", isOn: $model.simpleHome)
                 } footer: {
                     Text("Shows only your school, quick access and favorites.")
                 }
 
                 Section("Privacy") {
-                    Label("No accounts or passwords. Sign-ins happen on the district's own sites.", systemImage: "lock")
-                    Label("No grades or student records are read or stored.", systemImage: "hand.raised")
-                    Label("Your account and choices stay on this iPhone. Delete them any time below.", systemImage: "iphone")
+                    Label("Your School Hub account and choices stay on this iPhone. Delete them any time below.", systemImage: "iphone")
+                    Label("If you connect HAC, grades are read straight from Leander ISD and saved only on this iPhone. No other server ever sees them.", systemImage: "lock")
+                    Label("Grade summaries are written on your iPhone with Apple Intelligence when it's turned on.", systemImage: "apple.intelligence")
+                    Label("Other sign-ins, like ParentSquare and LaunchPad, happen on their own official sites.", systemImage: "hand.raised")
                 }
                 .font(.subheadline)
 
@@ -79,6 +117,12 @@ struct ProfileView: View {
             .navigationTitle("You")
             .sheet(item: $editingStudent) { student in
                 StudentEditor(student: student)
+            }
+            .sheet(isPresented: $isConnecting) { ConnectHACView() }
+            .confirmationDialog("Disconnect Home Access Center?", isPresented: $confirmingDisconnect, titleVisibility: .visible) {
+                Button("Disconnect", role: .destructive) { model.grades.disconnect() }
+            } message: {
+                Text("This removes your HAC login and saved grades from this iPhone. You can connect again any time.")
             }
             .confirmationDialog("Reset your settings?", isPresented: $confirmingReset, titleVisibility: .visible) {
                 Button("Reset and start setup again", role: .destructive) { model.reset() }

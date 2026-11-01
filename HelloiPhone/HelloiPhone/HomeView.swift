@@ -10,6 +10,7 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     greeting
+                    GradesSnapshotCard()
                     if model.role == .parent && !model.students.isEmpty {
                         studentSwitcher
                     }
@@ -32,12 +33,13 @@ struct HomeView: View {
                             }
                             .padding()
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(.background.secondary, in: RoundedRectangle(cornerRadius: 16))
+                            .card()
                         }
                     }
                 }
                 .padding()
             }
+            .background(Backdrop())
             .navigationTitle("School Hub")
         }
     }
@@ -105,7 +107,7 @@ struct HomeView: View {
                         .foregroundStyle(.white)
                 }
                 .padding()
-                .background(.tint, in: RoundedRectangle(cornerRadius: 16))
+                .glassEffect(.regular.tint(.accentColor).interactive(), in: .rect(cornerRadius: 20))
             }
             .buttonStyle(.plain)
         } else {
@@ -128,7 +130,7 @@ struct HomeView: View {
                     }
                 }
                 .padding(.horizontal)
-                .background(.background.secondary, in: RoundedRectangle(cornerRadius: 16))
+                .card()
             }
         }
     }

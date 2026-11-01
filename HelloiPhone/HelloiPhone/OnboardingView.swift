@@ -6,17 +6,19 @@ struct OnboardingView: View {
     @State private var step = 0
     @State private var role = Role.parent
     @State private var schoolID: String?
+    @State private var isConnecting = false
 
     var body: some View {
         NavigationStack {
             Group {
-                if step == 0 {
-                    rolePicker
-                } else {
-                    schoolStep
+                switch step {
+                case 0: rolePicker
+                case 1: schoolStep
+                default: gradesStep
                 }
             }
             .animation(.default, value: step)
+            .background(Backdrop())
         }
     }
 
@@ -44,14 +46,14 @@ struct OnboardingView: View {
                             .foregroundStyle(role == option ? Color.accentColor : .secondary)
                     }
                     .padding()
-                    .background(.background.secondary, in: RoundedRectangle(cornerRadius: 14))
+                    .card(cornerRadius: 16)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(role == option ? .isSelected : [])
             }
             Spacer()
             Button("Continue") { step = 1 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .controlSize(.large)
                 .frame(maxWidth: .infinity)
         }
@@ -76,19 +78,49 @@ struct OnboardingView: View {
                     Image(systemName: "chevron.right").foregroundStyle(.secondary)
                 }
                 .padding()
-                .background(.background.secondary, in: RoundedRectangle(cornerRadius: 14))
+                .card(cornerRadius: 16)
             }
             .buttonStyle(.plain)
             Spacer()
-            Button(schoolID == nil ? "Skip for now" : "Finish") {
-                model.role = role
-                model.schoolID = schoolID
-                model.hasOnboarded = true
-            }
-            .buttonStyle(.borderedProminent)
+            Button(schoolID == nil ? "Skip for now" : "Continue") { step = 2 }
+            .buttonStyle(.glassProminent)
             .controlSize(.large)
             .frame(maxWidth: .infinity)
         }
         .padding(24)
+    }
+
+    private var gradesStep: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Image(systemName: "chart.bar.doc.horizontal.fill")
+                .font(.system(size: 52))
+                .foregroundStyle(.tint)
+            Text(role == .parent ? "See your child's grades here" : "See your grades here")
+                .font(.title.bold())
+            Text("Connect Home Access Center and School Hub shows GPA, class averages, missing work and attendance as soon as you open it.")
+                .foregroundStyle(.secondary)
+            PrivacyPoints()
+                .padding(.top, 8)
+            Spacer()
+            Button {
+                isConnecting = true
+            } label: {
+                Text("Connect Home Access Center").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.glassProminent)
+            .controlSize(.large)
+            Button("Not now", action: finish)
+                .frame(maxWidth: .infinity)
+        }
+        .padding(24)
+        .sheet(isPresented: $isConnecting) {
+            ConnectHACView(onConnected: finish)
+        }
+    }
+
+    private func finish() {
+        model.role = role
+        model.schoolID = schoolID
+        model.hasOnboarded = true
     }
 }

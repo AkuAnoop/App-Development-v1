@@ -68,7 +68,7 @@ enum Category: String, CaseIterable, Identifiable {
         case .health:
             "In an emergency, call 911. Anonymous Alerts is for reporting concerns, not emergencies."
         case .academics:
-            "Every LISD campus uses the same Home Access Center login. Sign in on the official page; School Hub never sees your HAC password or grades."
+            "Every LISD campus uses the same Home Access Center login. Connect it in the Grades tab to see grades right in School Hub, or sign in on the official page below."
         default:
             nil
         }

@@ -50,7 +50,7 @@ struct AuthView: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .controlSize(.large)
                 .disabled(isWorking)
 
@@ -59,6 +59,7 @@ struct AuthView: View {
             .padding(24)
         }
         .scrollDismissesKeyboard(.interactively)
+        .background(Backdrop())
     }
 
     private var header: some View {
@@ -69,7 +70,7 @@ struct AuthView: View {
                 .padding(.top, 32)
             Text("School Hub")
                 .font(.largeTitle.bold())
-            Text("Your Leander ISD tools in one place: grades, messages, buses, menus and more.")
+            Text("Your grades, GPA and attendance, plus every Leander ISD tool, in one place.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
         }
@@ -112,12 +113,12 @@ struct AuthView: View {
                     .padding()
             }
         }
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 14))
+        .card(cornerRadius: 16)
     }
 
     private var footer: some View {
         VStack(spacing: 12) {
-            NoteCard(text: "This is your School Hub account, kept on this iPhone. It's separate from your Leander ISD logins. Never enter your HAC or school password here.")
+            NoteCard(text: "This is your School Hub account, kept on this iPhone. Pick a different password from your HAC or school login. You can connect HAC after you sign in.")
             Text("Independent app, not an official Leander ISD product.")
                 .font(.caption)
                 .foregroundStyle(.tertiary)

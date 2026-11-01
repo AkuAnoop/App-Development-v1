@@ -126,7 +126,8 @@ struct ResourceTile: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
-            .background(.background.secondary, in: RoundedRectangle(cornerRadius: 16))
+            .contentShape(Rectangle())
+            .card()
         }
         .buttonStyle(.plain)
     }
@@ -185,5 +186,31 @@ struct SchoolPickerView: View {
         }
         .searchable(text: $query, prompt: "Search schools")
         .navigationTitle("Choose a school")
+    }
+}
+
+extension View {
+    /// The app's standard surface: a Liquid Glass panel with rounded corners.
+    func card(cornerRadius: CGFloat = 20) -> some View {
+        glassEffect(.regular, in: .rect(cornerRadius: cornerRadius))
+    }
+}
+
+/// A soft mesh gradient in the role's color, for glass cards to sit on.
+struct Backdrop: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let tint: Color = model.role == .student ? .purple : .blue
+        MeshGradient(
+            width: 3, height: 3,
+            points: [[0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.6, 0.4], [1, 0.5], [0, 1], [0.5, 1], [1, 1]],
+            colors: [
+                tint.opacity(0.35), .mint.opacity(0.25), tint.opacity(0.2),
+                .clear, tint.opacity(0.12), .clear,
+                .clear, .clear, .clear,
+            ])
+            .background(Color(.systemGroupedBackground))
+            .ignoresSafeArea()
     }
 }
