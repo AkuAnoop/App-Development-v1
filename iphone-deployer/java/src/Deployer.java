@@ -108,6 +108,7 @@ public final class Deployer {
     private void refresh() {
         synchronized (this) {
             loading = true;
+            
         }
         postState();
         Map<String, Object> newEnv = Environment.check();
